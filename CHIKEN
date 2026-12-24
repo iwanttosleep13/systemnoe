@@ -1,47 +1,23 @@
 public class ChickenOrEgg {
-
-    // Кто сказал последнее слово: "Курица" или "Яйцо"
-    static volatile String lastSpeaker = null;
-
-    // Общий флаг: чей сейчас ход (true = Курица, false = Яйцо)
-    static volatile boolean chickenTurn = true;
-
-    // Сколько всего высказываний
-    static final int ROUNDS = 10;
-
     public static void main(String[] args) throws InterruptedException {
-
-        Thread chicken = new Thread(() -> {
-            for (int i = 0; i < ROUNDS; i++) {
-                // ждём своей очереди
-                while (!chickenTurn) Thread.onSpinWait();
-                System.out.println("Курица");
-                lastSpeaker = "Курица";
-                chickenTurn = false; // передаём ход Яйцу
-            }
-        }, "Курица");
-
-        Thread egg = new Thread(() -> {
-            for (int i = 0; i < ROUNDS; i++) {
-                while (chickenTurn) Thread.onSpinWait();
-                System.out.println("Яйцо");
-                lastSpeaker = "Яйцо";
-                chickenTurn = true; // передаём ход Курице
-            }
-        }, "Яйцо");
-
+        Thread chicken = new Thread(() -> speak("Курица"));
+        Thread egg = new Thread(() -> speak("Яйцо"));
         chicken.start();
         egg.start();
-
-        // Демонстрация isAlive(): пока потоки живы — ждём
-        while (chicken.isAlive() || egg.isAlive()) {
-            Thread.sleep(50);
-        }
-
-        // join() — на всякий случай дождёмся завершения обоих
+        // порядок вывода заранее неизвестен
         chicken.join();
         egg.join();
+        System.out.println("спор закончен");
+    }
 
-        System.out.println("Спор окончен. Победила " + lastSpeaker);
+    static void speak(String word) {
+        for (int i = 0; i < 10; i++) {
+            System.out.println(word);
+            try {
+                Thread.sleep(10);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
     }
 }
