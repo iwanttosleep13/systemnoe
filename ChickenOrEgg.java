@@ -1,5 +1,10 @@
 public class ChickenOrEgg {
-    static volatile String last = "";
+    static String last = "";
+
+    static synchronized void say(String word) {
+        System.out.println(word);
+        last = word;
+    }
 
     static class Speaker extends Thread {
         String word;
@@ -8,14 +13,13 @@ public class ChickenOrEgg {
         }
         public void run() {
             for (int i = 0; i < 10; i++) {
-                System.out.println(word);
+                say(word);
                 try {
                     Thread.sleep(10);
                 } catch (InterruptedException e) {
                     return;
                 }
             }
-            last = word;
         }
     }
 
@@ -24,6 +28,9 @@ public class ChickenOrEgg {
         Speaker egg = new Speaker("Яйцо");
         chicken.start();
         egg.start();
+        while (chicken.isAlive() || egg.isAlive()) {
+            Thread.sleep(5);
+        }
         chicken.join();
         egg.join();
         System.out.println("победил: " + last);
